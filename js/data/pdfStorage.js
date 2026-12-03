@@ -4,7 +4,7 @@
  * Tích hợp lưu trữ vĩnh viễn trong kho GitHub (assets/pdfs/) và bộ nhớ IndexedDB
  */
 
-import { STATIC_PDF_CATALOG } from "./staticPdfs.js?v=20261102_v54_add_cefoperazone_monograph";
+import { STATIC_PDF_CATALOG, findStaticPdfMatch } from "./staticPdfs.js?v=20261203_v56_heal_supabase_pdf_links";
 
 const DB_NAME = "ClinicalRx_PDF_Store_v1";
 const DB_VERSION = 1;
@@ -51,28 +51,62 @@ export async function savePdfAttachment(attachment) {
   });
 }
 
+function resolveValidFileUrl(att) {
+  if (!att) return null;
+  const staticMatch = findStaticPdfMatch(att, att.drugId);
+  if (staticMatch && staticMatch.fileUrl) {
+    return encodeURI(staticMatch.fileUrl);
+  }
+  if (att.fileUrl && !String(att.fileUrl).includes("supabase.co")) {
+    return encodeURI(att.fileUrl);
+  }
+  return null;
+}
+
+async function checkReachableCloudUrl(url) {
+  if (!url) return false;
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3500);
+    const res = await fetch(url, { method: "HEAD", signal: ctrl.signal });
+    clearTimeout(timer);
+    return res.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
 export async function getPdfAttachmentById(id) {
   // 1. Kiểm tra trong danh mục tài liệu lưu trữ cố định trên GitHub
-  const staticAtt = STATIC_PDF_CATALOG.find(a => a.id === id || a.fileName === id);
+  const staticAtt = findStaticPdfMatch(id);
   if (staticAtt) return staticAtt;
 
-  // 2. Kiểm tra trong danh mục thuốc hiện hành (bao gồm thuốc đồng bộ từ Supabase Cloud)
+  // 2. Kiểm tra trong danh mục thuốc hiện hành (bao gồm thuốc đồng bộ từ Cloud/localStorage)
+  let fallbackMeta = null;
   if (typeof window !== "undefined" && window.getActiveDrugsDatabase) {
     try {
       const drugs = window.getActiveDrugsDatabase();
       for (const d of drugs) {
         if (Array.isArray(d.attachments)) {
           const found = d.attachments.find(a => a.id === id || a.fileName === id);
-          if (found) return found;
+          if (found) {
+            const mapped = findStaticPdfMatch(found, d.id);
+            if (mapped) return mapped;
+            if (found.dataUrl || (found.fileUrl && !String(found.fileUrl).includes("supabase.co"))) {
+              return found;
+            }
+            fallbackMeta = { ...found, drugId: d.id };
+            break;
+          }
         }
       }
     } catch (e) {}
   }
 
-  // 3. Kiểm tra trong cơ sở dữ liệu IndexedDB của trình duyệt
+  // 3. Kiểm tra trong cơ sở dữ liệu IndexedDB của trình duyệt (lưu bản gốc khi fileUrl bị rỗng hoặc Supabase ngủ đông)
   try {
     const db = await openPDFDatabase();
-    return new Promise((resolve) => {
+    const dbAtt = await new Promise((resolve) => {
       const tx = db.transaction(STORE_NAME, "readonly");
       const store = tx.objectStore(STORE_NAME);
       const req = store.get(id);
@@ -80,10 +114,16 @@ export async function getPdfAttachmentById(id) {
       req.onsuccess = () => resolve(req.result || null);
       req.onerror = () => resolve(null);
     });
+    if (dbAtt) {
+      const mapped = findStaticPdfMatch(dbAtt, dbAtt.drugId || fallbackMeta?.drugId);
+      if (mapped) return mapped;
+      return dbAtt;
+    }
   } catch (err) {
     console.error("Lỗi đọc PDF từ IndexedDB:", err);
-    return null;
   }
+
+  return fallbackMeta;
 }
 
 export async function getPdfAttachmentsByDrugId(drugId) {
@@ -151,17 +191,24 @@ export async function getPdfBlobUrl(attachmentOrId) {
 
   if (!att) return null;
 
-  // File lưu trong GitHub (assets/pdfs/...) hoặc link URL online
-  if (att.fileUrl) {
-    return encodeURI(att.fileUrl);
+  // 1. File lưu trong GitHub (assets/pdfs/...) hoặc link URL hợp lệ
+  const validUrl = resolveValidFileUrl(att);
+  if (validUrl) {
+    return validUrl;
   }
 
-  // File lưu dạng Base64 trong IndexedDB
+  // 2. File lưu dạng Base64 trong IndexedDB
   if (att.dataUrl) {
     const blob = dataUrlToBlob(att.dataUrl);
     if (blob) {
       return URL.createObjectURL(blob);
     }
+  }
+
+  // 3. Kiểm tra fallback nếu là link Supabase cũ còn hoạt động
+  const cloudUrl = att.staleCloudUrl || (att.fileUrl && String(att.fileUrl).includes("supabase.co") ? att.fileUrl : "");
+  if (cloudUrl && await checkReachableCloudUrl(cloudUrl)) {
+    return encodeURI(cloudUrl);
   }
 
   return null;
@@ -174,10 +221,11 @@ export async function downloadPdfAttachment(pdfId, fallbackName = "document.pdf"
     return;
   }
 
-  // Tải file trực tiếp từ GitHub repo
-  if (att.fileUrl) {
+  // Tải file trực tiếp từ GitHub repo hoặc link hợp lệ
+  const validUrl = resolveValidFileUrl(att);
+  if (validUrl) {
     const a = document.createElement("a");
-    a.href = encodeURI(att.fileUrl);
+    a.href = validUrl;
     a.download = att.fileName || fallbackName;
     a.target = "_blank";
     document.body.appendChild(a);
@@ -198,13 +246,21 @@ export async function downloadPdfAttachment(pdfId, fallbackName = "document.pdf"
   }
 
   if (!downloadUrl) {
-    alert("Dữ liệu file PDF không hợp lệ!");
+    const cloudUrl = att.staleCloudUrl || (att.fileUrl && String(att.fileUrl).includes("supabase.co") ? att.fileUrl : "");
+    if (cloudUrl && await checkReachableCloudUrl(cloudUrl)) {
+      downloadUrl = encodeURI(cloudUrl);
+    }
+  }
+
+  if (!downloadUrl) {
+    alert("Tài liệu này trước đây lưu trên máy chủ Supabase (hiện đang tạm ngưng) và chưa có bản sao trong bộ nhớ cục bộ hoặc kho GitHub.");
     return;
   }
 
   const a = document.createElement("a");
   a.href = downloadUrl;
   a.download = att.fileName || fallbackName;
+  if (!isBlob) a.target = "_blank";
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -214,29 +270,75 @@ export async function downloadPdfAttachment(pdfId, fallbackName = "document.pdf"
   }
 }
 
-export async function openPdfInNewWindow(pdfId) {
-  const att = await getPdfAttachmentById(pdfId);
-  if (!att) {
-    alert("Không tìm thấy tài liệu PDF trong cơ sở dữ liệu!");
-    return;
-  }
-
-  // Mở file trực tiếp từ đường dẫn GitHub repo hoặc URL online
-  if (att.fileUrl) {
-    window.open(encodeURI(att.fileUrl), "_blank");
-    return;
-  }
-
-  if (att.dataUrl) {
-    const blob = dataUrlToBlob(att.dataUrl);
-    if (blob) {
-      const blobUrl = URL.createObjectURL(blob);
-      window.open(blobUrl, "_blank");
+export function openPdfInNewWindow(pdfId) {
+  // 1. Kiểm tra tức thì trong danh mục tài liệu tĩnh để mở đồng bộ, không bị trình duyệt chặn pop-up
+  const staticAtt = findStaticPdfMatch(pdfId);
+  if (staticAtt && staticAtt.fileUrl) {
+    const win = window.open(encodeURI(staticAtt.fileUrl), "_blank", "noopener,noreferrer");
+    if (win) {
+      win.focus();
       return;
     }
   }
 
-  alert("Không thể mở tài liệu PDF!");
+  // 2. Kiểm tra đồng bộ trong danh mục thuốc hiện hành xem có ánh xạ về static PDF không
+  if (typeof window !== "undefined" && window.getActiveDrugsDatabase) {
+    try {
+      const drugs = window.getActiveDrugsDatabase();
+      for (const d of drugs) {
+        if (Array.isArray(d.attachments)) {
+          const found = d.attachments.find(a => a.id === pdfId || a.fileName === pdfId);
+          if (found) {
+            const validUrl = resolveValidFileUrl({ ...found, drugId: d.id });
+            if (validUrl) {
+              const win = window.open(validUrl, "_blank", "noopener,noreferrer");
+              if (win) {
+                win.focus();
+                return;
+              }
+            }
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  // 3. Nếu không phải static, tiếp tục đọc cơ sở dữ liệu IndexedDB / cloud fallback
+  getPdfAttachmentById(pdfId).then(async (att) => {
+    if (!att) {
+      alert("Không tìm thấy tài liệu PDF trong cơ sở dữ liệu!");
+      return;
+    }
+
+    const validUrl = resolveValidFileUrl(att);
+    if (validUrl) {
+      const win = window.open(validUrl, "_blank", "noopener,noreferrer");
+      if (win) win.focus();
+      return;
+    }
+
+    if (att.dataUrl) {
+      const blob = dataUrlToBlob(att.dataUrl);
+      if (blob) {
+        const blobUrl = URL.createObjectURL(blob);
+        const win = window.open(blobUrl, "_blank");
+        if (win) win.focus();
+        return;
+      }
+    }
+
+    const cloudUrl = att.staleCloudUrl || (att.fileUrl && String(att.fileUrl).includes("supabase.co") ? att.fileUrl : "");
+    if (cloudUrl && await checkReachableCloudUrl(cloudUrl)) {
+      const win = window.open(encodeURI(cloudUrl), "_blank", "noopener,noreferrer");
+      if (win) win.focus();
+      return;
+    }
+
+    alert("Tài liệu này trước đây lưu trên máy chủ Supabase (hiện đang tạm ngưng) và chưa có bản sao trên GitHub.");
+  }).catch(err => {
+    console.error("Lỗi khi mở PDF:", err);
+    alert("Có lỗi xảy ra khi mở tài liệu PDF!");
+  });
 }
 
 export function formatFileSize(bytes) {

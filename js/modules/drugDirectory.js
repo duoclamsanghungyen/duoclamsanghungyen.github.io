@@ -3,7 +3,7 @@
  * Hỗ trợ lọc 14 nhóm ATC, lọc chữ cái A-Z, tìm kiếm không dấu và phân trang mượt mà
  */
 
-import { getActiveDrugsDatabase, ATC_CATEGORIES } from "../data/drugs.js?v=20261102_v54_add_cefoperazone_monograph";
+import { getActiveDrugsDatabase, ATC_CATEGORIES } from "../data/drugs.js?v=20261203_v56_heal_supabase_pdf_links";
 import {
   getPdfAttachmentById,
   getPdfAttachmentsByDrugId,
@@ -11,7 +11,7 @@ import {
   downloadPdfAttachment,
   openPdfInNewWindow,
   formatFileSize
-} from "../data/pdfStorage.js?v=20261102_v54_add_cefoperazone_monograph";
+} from "../data/pdfStorage.js?v=20261203_v56_heal_supabase_pdf_links";
 
 let currentAtcGroup = "all";
 let currentLetterFilter = "all";
@@ -761,18 +761,33 @@ export function openDrugModal(drugId) {
                           <i data-lucide="eye" class="w-3.5 h-3.5"></i>
                           <span>Xem</span>
                         </button>
-                        <button onclick="window.openPdfInNewWindow('${att.id}')" 
-                          class="inline-flex items-center gap-1 text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer"
-                          title="Mở toàn màn hình trong tab mới">
-                          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                          <span>Tab mới</span>
-                        </button>
-                        <button onclick="window.downloadPdfAttachment('${att.id}', '${escapeHtml(att.fileName)}')" 
-                          class="inline-flex items-center gap-1 text-rose-700 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg font-bold transition-colors cursor-pointer"
-                          title="Tải tệp PDF về máy tính">
-                          <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                          <span>Tải về</span>
-                        </button>
+                        ${att.fileUrl && !String(att.fileUrl).includes("supabase.co") ? `
+                          <a href="${encodeURI(att.fileUrl)}" target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1 text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer"
+                            title="Mở toàn màn hình trong tab mới (không bị chặn pop-up)">
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            <span>Tab mới</span>
+                          </a>
+                          <a href="${encodeURI(att.fileUrl)}" download="${escapeHtml(att.fileName || 'document.pdf')}" target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1 text-rose-700 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg font-bold transition-colors cursor-pointer"
+                            title="Tải tệp PDF về máy tính">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            <span>Tải về</span>
+                          </a>
+                        ` : `
+                          <button onclick="window.openPdfInNewWindow('${att.id}')" 
+                            class="inline-flex items-center gap-1 text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer"
+                            title="Mở toàn màn hình trong tab mới">
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            <span>Tab mới</span>
+                          </button>
+                          <button onclick="window.downloadPdfAttachment('${att.id}', '${escapeHtml(att.fileName)}')" 
+                            class="inline-flex items-center gap-1 text-rose-700 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg font-bold transition-colors cursor-pointer"
+                            title="Tải tệp PDF về máy tính">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            <span>Tải về</span>
+                          </button>
+                        `}
                       </div>
                     </div>
                   `).join("")}
@@ -789,12 +804,21 @@ export function openDrugModal(drugId) {
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                       <span id="pdfViewerLoading" class="hidden text-teal-400 animate-pulse text-[11px] font-semibold">Đang nạp file...</span>
-                      <button onclick="window.openPdfInNewWindow('${drug.attachments[0].id}')" 
-                        id="modalPdfHeaderExtBtn"
-                        class="text-slate-300 hover:text-white px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 transition-colors text-xs flex items-center gap-1 cursor-pointer">
-                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                        <span>Mở toàn trang</span>
-                      </button>
+                      ${drug.attachments[0].fileUrl && !String(drug.attachments[0].fileUrl).includes("supabase.co") ? `
+                        <a href="${encodeURI(drug.attachments[0].fileUrl)}" target="_blank" rel="noopener noreferrer"
+                          id="modalPdfHeaderExtBtn"
+                          class="text-slate-300 hover:text-white px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 transition-colors text-xs flex items-center gap-1 cursor-pointer">
+                          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                          <span>Mở toàn trang</span>
+                        </a>
+                      ` : `
+                        <button onclick="window.openPdfInNewWindow('${drug.attachments[0].id}')" 
+                          id="modalPdfHeaderExtBtn"
+                          class="text-slate-300 hover:text-white px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 transition-colors text-xs flex items-center gap-1 cursor-pointer">
+                          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                          <span>Mở toàn trang</span>
+                        </button>
+                      `}
                     </div>
                   </div>
                   <!-- Thanh tiện ích hỗ trợ đọc trực tiếp trên di động -->
@@ -804,16 +828,29 @@ export function openDrugModal(drugId) {
                       Nếu trình duyệt không tự nạp được PDF trong khung bên dưới, vui lòng bấm:
                     </span>
                     <div class="flex items-center gap-2">
-                      <button onclick="window.openPdfInNewWindow('${drug.attachments[0].id}')"
-                        id="modalPdfBarOpenBtn"
-                        class="px-2.5 py-1 bg-teal-600 hover:bg-teal-500 text-white rounded-lg font-bold text-[11px] transition-colors flex items-center gap-1 cursor-pointer shadow-xs">
-                        <i data-lucide="external-link" class="w-3 h-3"></i> Mở tab mới
-                      </button>
-                      <button onclick="window.downloadPdfAttachment('${drug.attachments[0].id}', '${escapeHtml(drug.attachments[0].fileName)}')"
-                        id="modalPdfBarDownBtn"
-                        class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-lg font-bold text-[11px] transition-colors flex items-center gap-1 cursor-pointer">
-                        <i data-lucide="download" class="w-3 h-3"></i> Tải file
-                      </button>
+                      ${drug.attachments[0].fileUrl && !String(drug.attachments[0].fileUrl).includes("supabase.co") ? `
+                        <a href="${encodeURI(drug.attachments[0].fileUrl)}" target="_blank" rel="noopener noreferrer"
+                          id="modalPdfBarOpenBtn"
+                          class="px-2.5 py-1 bg-teal-600 hover:bg-teal-500 text-white rounded-lg font-bold text-[11px] transition-colors flex items-center gap-1 cursor-pointer shadow-xs">
+                          <i data-lucide="external-link" class="w-3 h-3"></i> Mở tab mới
+                        </a>
+                        <a href="${encodeURI(drug.attachments[0].fileUrl)}" download="${escapeHtml(drug.attachments[0].fileName || 'document.pdf')}" target="_blank" rel="noopener noreferrer"
+                          id="modalPdfBarDownBtn"
+                          class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-lg font-bold text-[11px] transition-colors flex items-center gap-1 cursor-pointer">
+                          <i data-lucide="download" class="w-3 h-3"></i> Tải file
+                        </a>
+                      ` : `
+                        <button onclick="window.openPdfInNewWindow('${drug.attachments[0].id}')"
+                          id="modalPdfBarOpenBtn"
+                          class="px-2.5 py-1 bg-teal-600 hover:bg-teal-500 text-white rounded-lg font-bold text-[11px] transition-colors flex items-center gap-1 cursor-pointer shadow-xs">
+                          <i data-lucide="external-link" class="w-3 h-3"></i> Mở tab mới
+                        </button>
+                        <button onclick="window.downloadPdfAttachment('${drug.attachments[0].id}', '${escapeHtml(drug.attachments[0].fileName)}')"
+                          id="modalPdfBarDownBtn"
+                          class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-lg font-bold text-[11px] transition-colors flex items-center gap-1 cursor-pointer">
+                          <i data-lucide="download" class="w-3 h-3"></i> Tải file
+                        </button>
+                      `}
                     </div>
                   </div>
                   <div class="relative w-full h-[580px] bg-slate-800 flex items-center justify-center">
@@ -955,6 +992,33 @@ export async function viewDrugPdfInModal(pdfId, title = "", fileName = "") {
     const url = await getPdfBlobUrl(pdfId);
     if (iframe && url) {
       iframe.src = url;
+    } else if (iframe) {
+      iframe.removeAttribute("src");
+      iframe.srcdoc = `<div style="font-family:system-ui,sans-serif;padding:32px;text-align:center;color:#334155;">
+        <h3 style="margin:0 0 8px;color:#0f172a;">Không thể tải tài liệu PDF này</h3>
+        <p style="margin:0;font-size:14px;line-height:1.5;">Tệp đính kèm trước đây lưu trên máy chủ Supabase (hiện đang tạm ngưng) và chưa có bản sao trên GitHub hoặc trong bộ nhớ trình duyệt.</p>
+      </div>`;
+    }
+    if (url) {
+      if (extBtn) {
+        extBtn.href = url;
+        extBtn.target = "_blank";
+        extBtn.rel = "noopener noreferrer";
+        extBtn.onclick = null;
+      }
+      if (barOpenBtn) {
+        barOpenBtn.href = url;
+        barOpenBtn.target = "_blank";
+        barOpenBtn.rel = "noopener noreferrer";
+        barOpenBtn.onclick = null;
+      }
+      if (barDownBtn) {
+        barDownBtn.href = url;
+        barDownBtn.download = fileName || "document.pdf";
+        barDownBtn.target = "_blank";
+        barDownBtn.rel = "noopener noreferrer";
+        barDownBtn.onclick = null;
+      }
     }
   } catch (err) {
     console.error("Lỗi nạp PDF vào iframe:", err);

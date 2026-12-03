@@ -4,7 +4,7 @@
  * Phân loại theo 14 nhóm giải phẫu - điều trị - hóa học (ATC Code A - V)
  */
 
-import { STATIC_PDF_CATALOG } from "./staticPdfs.js?v=20261102_v54_add_cefoperazone_monograph";
+import { STATIC_PDF_CATALOG, normalizePdfAttachment } from "./staticPdfs.js?v=20261203_v56_heal_supabase_pdf_links";
 
 export const ATC_CATEGORIES = [
   { code: "all", name: "Tất cả 14 nhóm ATC (Dược thư 2022)" },
@@ -39108,16 +39108,32 @@ export function getActiveDrugsDatabase() {
     // Bảo đảm chỉ trả về các phần tử thuốc hợp lệ
     list = list.filter(d => d && d.id && !d.id.startsWith("video_") && (d.name || d.inn));
 
-    // 4. Bổ sung các file PDF lưu trữ vĩnh viễn trên kho GitHub (assets/pdfs) CHO MỌI THIẾT BỊ
+    // 4. Chuẩn hóa PDF & bổ sung các file PDF lưu trữ vĩnh viễn trên kho GitHub (assets/pdfs) CHO MỌI THIẾT BỊ
     list.forEach(drug => {
+      if (Array.isArray(drug.attachments) && drug.attachments.length > 0) {
+        const cleaned = [];
+        const seenKeys = new Set();
+        drug.attachments.forEach(rawAtt => {
+          const att = normalizePdfAttachment(rawAtt, drug.id);
+          if (!att) return;
+          const key = (att.fileUrl || att.id || att.fileName || "").toLowerCase();
+          if (!key || !seenKeys.has(key)) {
+            if (key) seenKeys.add(key);
+            cleaned.push(att);
+          }
+        });
+        drug.attachments = cleaned;
+      }
+
       const staticPdfs = STATIC_PDF_CATALOG.filter(p => p.drugId === drug.id);
       if (staticPdfs.length > 0) {
         if (!drug.attachments || !Array.isArray(drug.attachments) || drug.attachments.length === 0) {
           drug.attachments = JSON.parse(JSON.stringify(staticPdfs));
         } else {
-          const existingNames = new Set(drug.attachments.map(a => (a.fileName || a.title || "").toLowerCase()));
+          const existingIds = new Set(drug.attachments.map(a => a.id));
+          const existingNames = new Set(drug.attachments.map(a => (a.fileName || a.title || "").trim().toLowerCase()));
           staticPdfs.forEach(sp => {
-            if (!existingNames.has((sp.fileName || "").toLowerCase()) && !existingNames.has((sp.title || "").toLowerCase())) {
+            if (!existingIds.has(sp.id) && !existingNames.has((sp.fileName || "").trim().toLowerCase()) && !existingNames.has((sp.title || "").trim().toLowerCase())) {
               drug.attachments.push(JSON.parse(JSON.stringify(sp)));
             }
           });

@@ -177,3 +177,103 @@ export const STATIC_PDF_CATALOG = [
     "fileType": "application/pdf"
   }
 ];
+
+function normalizePdfText(str) {
+  return String(str || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .replace(/\.pdf$/i, "")
+    .replace(/[^a-z0-9]+/g, "");
+}
+
+/**
+ * Tìm bản ghi PDF vĩnh viễn trên GitHub (./assets/pdfs/) tương ứng với ID, tên file hoặc tên thuốc.
+ * Giúp tự động sửa các đường dẫn Supabase cũ đang nằm trong bộ nhớ cache localStorage.
+ */
+export function findStaticPdfMatch(attOrId, drugId = null) {
+  if (!attOrId) return null;
+
+  const isString = typeof attOrId === "string";
+  const id = isString ? attOrId : (attOrId.id || "");
+  const fileName = isString ? attOrId : (attOrId.fileName || "");
+  const title = isString ? "" : (attOrId.title || "");
+  const dId = drugId || (isString ? null : attOrId.drugId) || null;
+
+  // 1. Khớp chính xác ID
+  if (id) {
+    const byId = STATIC_PDF_CATALOG.find(p => p.id === id);
+    if (byId) return byId;
+  }
+
+  // 2. Khớp chính xác tên file / tiêu đề (bỏ qua khoảng trắng thừa và hoa/thường)
+  const normFile = fileName.trim().toLowerCase();
+  const normTitle = title.trim().toLowerCase();
+  const alnumFile = normalizePdfText(fileName);
+  const alnumTitle = normalizePdfText(title);
+
+  const byExactMeta = STATIC_PDF_CATALOG.find(p => {
+    if (dId && p.drugId !== dId) return false;
+    const pf = (p.fileName || "").trim().toLowerCase();
+    const pt = (p.title || "").trim().toLowerCase();
+    return (normFile && (pf === normFile || normalizePdfText(pf) === alnumFile)) ||
+           (normTitle && (pt === normTitle || normalizePdfText(pt) === alnumTitle));
+  });
+  if (byExactMeta) return byExactMeta;
+
+  // 3. Nếu biết drugId, khớp mờ theo token (xử lý các tên file từng sai chính tả hoặc bị Supabase chuẩn hóa)
+  if (dId) {
+    const candidates = STATIC_PDF_CATALOG.filter(p => p.drugId === dId);
+    if (candidates.length === 1) {
+      return candidates[0];
+    }
+    if (candidates.length > 1) {
+      const refText = `${alnumFile}${alnumTitle}${normalizePdfText(isString ? "" : attOrId.fileUrl)}`;
+      let best = null;
+      let bestScore = 0;
+      for (const c of candidates) {
+        const tokens = String(c.fileName || c.title || "")
+          .toLowerCase()
+          .replace(/\.pdf$/i, "")
+          .split(/[^a-z0-9]+/)
+          .filter(t => t.length >= 3);
+        let score = 0;
+        for (const t of tokens) {
+          if (refText.includes(t)) score += t.length;
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          best = c;
+        }
+      }
+      if (best && bestScore > 0) return best;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Chuẩn hóa metadata tệp PDF: ưu tiên link GitHub tĩnh, loại bỏ link Supabase đã ngưng hoạt động.
+ */
+export function normalizePdfAttachment(att, drugId = null) {
+  if (!att || typeof att !== "object") return att;
+  const match = findStaticPdfMatch(att, drugId);
+  if (match) {
+    return {
+      ...att,
+      ...match,
+      uploadedAt: att.uploadedAt || match.uploadedAt
+    };
+  }
+  if (att.fileUrl && String(att.fileUrl).includes("supabase.co")) {
+    return {
+      ...att,
+      staleCloudUrl: att.fileUrl,
+      fileUrl: ""
+    };
+  }
+  return att;
+}

@@ -5,7 +5,7 @@
  */
 
 import { getSupabaseCredentials } from "../config.js";
-import { getSupabaseClient } from "../modules/supabaseService.js?v=20261102_v54_add_cefoperazone_monograph";
+import { getSupabaseClient } from "../modules/supabaseService.js?v=20261203_v56_heal_supabase_pdf_links";
 
 export const VIDEO_STORAGE_KEY = "clinicalrx_videos_store_v1";
 

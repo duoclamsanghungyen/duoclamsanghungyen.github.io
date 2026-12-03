@@ -4,8 +4,8 @@
  * THEO QUYẾT ĐỊNH SỐ 5948/QĐ-BYT (30/12/2021) CỦA BỘ Y TẾ
  */
 
-import { getActiveDrugsDatabase } from "../data/drugs.js?v=20261102_v54_add_cefoperazone_monograph";
-import { DRUG_INTERACTIONS, QD_5948_METADATA, QD_5948_633_INTERACTIONS } from "../data/interactions.js?v=20261102_v54_add_cefoperazone_monograph";
+import { getActiveDrugsDatabase } from "../data/drugs.js?v=20261203_v56_heal_supabase_pdf_links";
+import { DRUG_INTERACTIONS, QD_5948_METADATA, QD_5948_633_INTERACTIONS } from "../data/interactions.js?v=20261203_v56_heal_supabase_pdf_links";
 
 let selectedDrugs = [];
 let qdVisibleLimit = 50;

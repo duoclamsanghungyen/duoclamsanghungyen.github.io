@@ -12,7 +12,7 @@ import {
   deleteDrugById, 
   resetCustomDrugsDatabase, 
   ATC_CATEGORIES 
-} from "../data/drugs.js?v=20261102_v54_add_cefoperazone_monograph";
+} from "../data/drugs.js?v=20261203_v56_heal_supabase_pdf_links";
 import {
   savePdfAttachment,
   getPdfAttachmentById,
@@ -20,7 +20,7 @@ import {
   deletePdfAttachmentById,
   getPdfBlobUrl,
   formatFileSize
-} from "../data/pdfStorage.js?v=20261102_v54_add_cefoperazone_monograph";
+} from "../data/pdfStorage.js?v=20261203_v56_heal_supabase_pdf_links";
 
 // Danh sách tài khoản nội viện mặc định
 export const DEFAULT_ACCOUNTS = [

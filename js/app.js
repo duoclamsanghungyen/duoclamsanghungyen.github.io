@@ -2,15 +2,15 @@
  * PHARMAVITA / CLINICALRX - CORE APPLICATION ENTRY POINT
  */
 
-import { initDrugDirectory } from "./modules/drugDirectory.js?v=20261102_v54_add_cefoperazone_monograph";
-import { initInteractionChecker } from "./modules/interactionCheck.js?v=20261102_v54_add_cefoperazone_monograph";
-import { initCalculators } from "./modules/calculators.js?v=20261102_v54_add_cefoperazone_monograph";
-import { initConsultationModule } from "./modules/consultation.js?v=20261102_v54_add_cefoperazone_monograph";
-import { initAdrModule } from "./modules/adrReporting.js?v=20261102_v54_add_cefoperazone_monograph";
-import { initIvCompatibilityModule } from "./modules/ivCheck.js?v=20261102_v54_add_cefoperazone_monograph";
-import { initAuthModule } from "./modules/auth.js?v=20261102_v54_add_cefoperazone_monograph";
-import { initVideoLibrary } from "./modules/videoLibrary.js?v=20261102_v54_add_cefoperazone_monograph";
-import { syncCustomDrugsFromCloud, openSupabaseModal, autoKeepAliveSupabase } from "./modules/supabaseService.js?v=20261102_v54_add_cefoperazone_monograph";
+import { initDrugDirectory } from "./modules/drugDirectory.js?v=20261203_v56_heal_supabase_pdf_links";
+import { initInteractionChecker } from "./modules/interactionCheck.js?v=20261203_v56_heal_supabase_pdf_links";
+import { initCalculators } from "./modules/calculators.js?v=20261203_v56_heal_supabase_pdf_links";
+import { initConsultationModule } from "./modules/consultation.js?v=20261203_v56_heal_supabase_pdf_links";
+import { initAdrModule } from "./modules/adrReporting.js?v=20261203_v56_heal_supabase_pdf_links";
+import { initIvCompatibilityModule } from "./modules/ivCheck.js?v=20261203_v56_heal_supabase_pdf_links";
+import { initAuthModule } from "./modules/auth.js?v=20261203_v56_heal_supabase_pdf_links";
+import { initVideoLibrary } from "./modules/videoLibrary.js?v=20261203_v56_heal_supabase_pdf_links";
+import { syncCustomDrugsFromCloud, openSupabaseModal, autoKeepAliveSupabase } from "./modules/supabaseService.js?v=20261203_v56_heal_supabase_pdf_links";
 
 function initApp() {
   console.log("Khởi động ClinicalRx - Nền tảng Thông tin Thuốc & Dược Lâm Sàng (Mobile Optimized)");
