@@ -3,7 +3,7 @@
  * Hỗ trợ lọc 14 nhóm ATC, lọc chữ cái A-Z, tìm kiếm không dấu và phân trang mượt mà
  */
 
-import { getActiveDrugsDatabase, ATC_CATEGORIES } from "../data/drugs.js?v=20261203_v56_heal_supabase_pdf_links";
+import { getActiveDrugsDatabase, ATC_CATEGORIES } from "../data/drugs.js?v=20261205_v57_add_cefiderocol_monograph";
 import {
   getPdfAttachmentById,
   getPdfAttachmentsByDrugId,
@@ -11,7 +11,7 @@ import {
   downloadPdfAttachment,
   openPdfInNewWindow,
   formatFileSize
-} from "../data/pdfStorage.js?v=20261203_v56_heal_supabase_pdf_links";
+} from "../data/pdfStorage.js?v=20261205_v57_add_cefiderocol_monograph";
 
 let currentAtcGroup = "all";
 let currentLetterFilter = "all";

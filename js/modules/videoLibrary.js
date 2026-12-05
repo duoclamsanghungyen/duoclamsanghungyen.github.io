@@ -12,7 +12,7 @@ import {
   syncVideosFromCloud,
   formatVideoFileSize,
   normalizeVideoUrl
-} from "../data/videoStorage.js?v=20261203_v56_heal_supabase_pdf_links";
+} from "../data/videoStorage.js?v=20261205_v57_add_cefiderocol_monograph";
 
 let currentCategory = "all";
 let searchQuery = "";

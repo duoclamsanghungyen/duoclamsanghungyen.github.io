@@ -175,6 +175,15 @@ export const STATIC_PDF_CATALOG = [
     "fileUrl": "./assets/pdfs/Cefoperazone (Cefoperazone natri).pdf",
     "fileSize": 87121,
     "fileType": "application/pdf"
+  },
+  {
+    "id": "pdf_cefiderocol_monograph",
+    "drugId": "cefiderocol",
+    "title": "Chuyên luận Dược lâm sàng Cefiderocol (Fetroja J01DI04)",
+    "fileName": "Cefiderocol (Fetroja).pdf",
+    "fileUrl": "./assets/pdfs/Cefiderocol (Fetroja).pdf",
+    "fileSize": 81524,
+    "fileType": "application/pdf"
   }
 ];
 

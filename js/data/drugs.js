@@ -4,7 +4,7 @@
  * Phân loại theo 14 nhóm giải phẫu - điều trị - hóa học (ATC Code A - V)
  */
 
-import { STATIC_PDF_CATALOG, normalizePdfAttachment } from "./staticPdfs.js?v=20261203_v56_heal_supabase_pdf_links";
+import { STATIC_PDF_CATALOG, normalizePdfAttachment } from "./staticPdfs.js?v=20261205_v57_add_cefiderocol_monograph";
 
 export const ATC_CATEGORIES = [
   { code: "all", name: "Tất cả 14 nhóm ATC (Dược thư 2022)" },
@@ -25,6 +25,80 @@ export const ATC_CATEGORIES = [
 ];
 
 export const DRUGS_DATABASE = [
+  {
+    "id": "cefiderocol",
+    "name": "Cefiderocol (Fetroja)",
+    "inn": "Cefiderocol sulfate tosylate",
+    "atcGroup": "J",
+    "brandNames": [
+      "Fetroja",
+      "Fetcroja",
+      "Cefiderocol 1g"
+    ],
+    "atcCode": "J01DI04",
+    "category": "Kháng sinh Siderophore Cephalosporin phổ siêu rộng kháng Gram âm đa kháng (Đường truyền tĩnh mạch)",
+    "dosageForm": "Lọ bột đông khô pha truyền tĩnh mạch 1 g (dạng muối cefiderocol sulfat tosylat)",
+    "indications": [
+      "Nhiễm khuẩn đường tiết niệu có biến chứng (cUTI), bao gồm viêm đài bể thận cấp, ở người lớn khi hạn chế hoặc không còn lựa chọn điều trị thay thế.",
+      "Viêm phổi mắc phải tại bệnh viện (HAP) và viêm phổi liên quan thở máy (VAP) do các vi khuẩn Gram âm nhạy cảm hoặc đa kháng thuốc ở người lớn.",
+      "Nhiễm khuẩn nặng do vi khuẩn Gram âm hiếu khí kháng Carbapenem (CRE sinh MBL như NDM, VIM, IMP; KPC/OXA-48 kháng Ceftazidime-avibactam; Pseudomonas aeruginosa kháng trị khó DTR; Acinetobacter baumannii kháng carbapenem CRAB; Stenotrophomonas maltophilia) khi không còn lựa chọn kháng sinh hiệu quả khác (theo khuyến cáo IDSA)."
+    ],
+    "contraindications": [
+      "Tiền sử quá mẫn nặng (sốc phản vệ, phù mạch, phản ứng da nặng) với Cefiderocol hoặc bất kỳ kháng sinh nhóm Cephalosporin hay beta-lactam nào khác."
+    ],
+    "standardDosage": {
+      "adult": "Chức năng thận bình thường (CrCl 60 – 119 mL/phút): 2 g truyền tĩnh mạch kéo dài trong 3 giờ, mỗi 8 giờ (tổng liều 6 g/ngày). Thời gian điều trị thường 7 – 14 ngày (cUTI 7 – 10 ngày; HAP/VAP 7 – 14 ngày). TĂNG THANH THẢI THẬN (CrCl >= 120 mL/phút): BẮT BUỘC tăng tần suất lên 2 g mỗi 6 giờ (truyền TM trong 3 giờ, tổng liều 8 g/ngày) để đảm bảo đích PK/PD.",
+      "pediatric": "Chưa được thiết lập đầy đủ độ an toàn và hiệu quả chuẩn cho bệnh nhân dưới 18 tuổi trong hướng dẫn chính thức (chỉ cân nhắc dùng theo hội chẩn chuyên khoa Nhi/Truyền nhiễm khi không còn lựa chọn).",
+      "elderly": "Dùng liều người lớn và bắt buộc tính độ thanh thải creatinin (Cockcroft-Gault) để hiệu chỉnh liều phù hợp."
+    },
+    "renalAdjustment": [
+      {
+        "crcl": ">= 120 mL/phút (Tăng thanh thải thận)",
+        "dose": "2 g mỗi 6 giờ, truyền tĩnh mạch kéo dài trong 3 giờ."
+      },
+      {
+        "crcl": "60 - 119 mL/phút",
+        "dose": "2 g mỗi 8 giờ, truyền tĩnh mạch kéo dài trong 3 giờ (Liều tiêu chuẩn)."
+      },
+      {
+        "crcl": "30 - 59 mL/phút",
+        "dose": "1.5 g mỗi 8 giờ, truyền tĩnh mạch kéo dài trong 3 giờ."
+      },
+      {
+        "crcl": "15 - 29 mL/phút",
+        "dose": "1 g mỗi 8 giờ, truyền tĩnh mạch kéo dài trong 3 giờ."
+      },
+      {
+        "crcl": "< 15 mL/phút (không lọc máu)",
+        "dose": "0.75 g (750 mg) mỗi 12 giờ, truyền tĩnh mạch kéo dài trong 3 giờ."
+      },
+      {
+        "crcl": "Thẩm phân máu ngắt quãng (HD)",
+        "dose": "0.75 g (750 mg) mỗi 12 giờ, truyền trong 3 giờ. Vào ngày lọc máu, truyền liều thuốc NGAY SAU khi kết thúc buổi lọc (~60% thuốc bị lọc bỏ qua HD)."
+      },
+      {
+        "crcl": "Lọc máu liên tục (CRRT)",
+        "dose": "Thường 1.5 g mỗi 8 – 12 giờ truyền trong 3 giờ tùy lưu lượng dịch siêu lọc (hội chẩn Dược lâm sàng)."
+      }
+    ],
+    "hepaticAdjustment": "Không cần hiệu chỉnh liều ở bệnh nhân suy gan (thuốc thải trừ chủ yếu qua thận dưới dạng không đổi 60 - 70%; chuyển hóa qua gan không đáng kể).",
+    "administration": "Chỉ dùng ĐƯỜNG TRUYỀN TĨNH MẠCH KÉO DÀI TRONG 3 GIỜ (không tiêm tĩnh mạch nhanh, không tiêm bắp). Cách pha: Dùng 10 mL dung dịch lấy từ túi dịch truyền 100 mL (NaCl 0.9% hoặc Glucose 5%) bơm vào mỗi lọ 1 g, lắc nhẹ hòa tan, để yên tối đa 2 phút cho hết bọt. Thể tích sau hoàn nguyên là 11.2 mL/lọ (tương ứng ~0.089 g/mL: liều 2 g lấy 22.4 mL từ 2 lọ; liều 1.5 g lấy 16.8 mL; liều 1 g lấy 11.2 mL; liều 0.75 g lấy 8.4 mL). Bơm vào túi 100 mL NaCl 0.9% hoặc Glucose 5% và truyền tĩnh mạch trong đúng 3 giờ. Dung dịch đã pha ổn định tối đa 6 giờ ở nhiệt độ phòng hoặc 24 giờ trong tủ lạnh (2–8°C, tránh ánh sáng).",
+    "blackBoxWarning": "CẢNH BÁO TĂNG TỶ LỆ TỬ VONG DO MỌI NGUYÊN NHÂN (Nghiên cứu CREDIBLE-CR): Trong thử nghiệm lâm sàng ngẫu nhiên pha 3 trên bệnh nhân nhiễm khuẩn nặng do vi khuẩn Gram âm kháng carbapenem, tỷ lệ tử vong do mọi nguyên nhân ở nhóm dùng Cefiderocol cao hơn so với nhóm điều trị tối ưu thay thế (BAT), đặc biệt ở bệnh nhân nhiễm khuẩn huyết hoặc viêm phổi liên quan Acinetobacter spp. Chỉ sử dụng khi hạn chế/không còn lựa chọn thay thế phù hợp và theo dõi sát đáp ứng lâm sàng.",
+    "adr": {
+      "common": "Tiêu chảy, táo bón, buồn nôn, nôn; phản ứng tại vị trí truyền (viêm tĩnh mạch, đau chỗ truyền); tăng men gan (AST, ALT, GGT); hạ kali máu; phát ban; nhiễm nấm Candida miệng/tiết niệu; ho.",
+      "serious": "Tăng tỷ lệ tử vong do mọi nguyên nhân trong quần thể nhiễm khuẩn nặng kháng carbapenem (CREDIBLE-CR); phản ứng phản vệ/quá mẫn nặng với beta-lactam; viêm đại tràng giả mạc do Clostridioides difficile; động kinh/co giật (hiếm gặp, đặc biệt nếu suy thận nặng không chỉnh liều)."
+    },
+    "pregnancyCategory": "Chưa phân loại FDA (Dữ liệu còn hạn chế trên phụ nữ có thai; nghiên cứu động vật không ghi nhận độc tính phôi thai hay quái thai). Chỉ sử dụng trong thai kỳ khi lợi ích vượt trội rõ rệt nguy cơ tiềm ẩn.",
+    "lactation": "Chưa có dữ liệu định lượng qua sữa mẹ ở người; tương tự các cephalosporin khác, nhìn chung có thể cân nhắc sử dụng khi cần thiết nhưng cần theo dõi trẻ bú mẹ về tiêu chảy hoặc tưa miệng.",
+    "tdmTarget": "Không cần định lượng nồng độ thuốc thường quy. Bắt buộc tính CrCl hàng ngày (đặc biệt phát hiện sớm tăng thanh thải thận CrCl >= 120 mL/phút ở bệnh nhân ICU để tăng liều lên 2 g mỗi 6 giờ), theo dõi điện giải (kali), men gan và đáp ứng vi sinh/lâm sàng.",
+    "clinicalPearls": [
+      "Cơ chế 'Con ngựa thành Troy' (Trojan Horse Siderophore): Cấu trúc gắn nhóm catechol ở nhánh C-3 giúp Cefiderocol chelat hóa ion sắt tự do Fe3+, kích hoạt hệ thống vận chuyển sắt chủ động (TonB-dependent) để xâm nhập qua màng ngoài vi khuẩn Gram âm, vượt qua hoàn toàn cơ chế mất kênh porin (OprD) và bơm đẩy thuốc (efflux pumps).",
+      "Bền vững với cả 4 nhóm beta-lactamase (Ambler A, B, C, D): Có hoạt tính rất mạnh in vitro và lâm sàng trên cả các chủng sinh Metallo-beta-lactamase (NDM, VIM, IMP), KPC, OXA-48 và OXA-23/24/58 — điều mà Ceftazidime-avibactam, Meropenem-vaborbactam và Imipenem-relebactam không bao phủ được MBL.",
+      "Chú ý ngưỡng TĂNG THANH THẢI THẬN (CrCl >= 120 mL/phút): Rất hay gặp ở bệnh nhân hồi sức trẻ tuổi, chấn thương, bỏng hoặc nhiễm khuẩn huyết giai đoạn sớm. Phải tăng tần suất lên 2 g mỗi 6 giờ (thay vì mỗi 8 giờ) để tránh thiếu nồng độ thuốc trong máu dẫn đến thất bại điều trị.",
+      "Hiệu chỉnh thể tích hoàn nguyên 11.2 mL/lọ: Mỗi lọ 1 g sau khi pha với 10 mL dung môi có tổng thể tích 11.2 mL (do thể tích choán chỗ của bột thuốc), KHÔNG phải 10 mL. Khi pha liều 0.75 g, 1 g hoặc 1.5 g phải rút đúng 8.4 mL, 11.2 mL hoặc 16.8 mL để đảm bảo chính xác liều lượng.",
+      "Nhiễu xét nghiệm que nhúng nước tiểu (Dipstick): Có thể gây kết quả dương tính giả với xét nghiệm protein niệu, hồng cầu ẩn hoặc ceton niệu bằng que nhúng; nên xác nhận lại bằng phương pháp xét nghiệm phòng thí nghiệm khác nếu nghi ngờ."
+    ]
+  },
   {
     "id": "cefoperazone",
     "name": "Cefoperazon (Cefoperazone natri)",
