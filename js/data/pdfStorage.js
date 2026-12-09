@@ -4,7 +4,7 @@
  * Tích hợp lưu trữ vĩnh viễn trong kho GitHub (assets/pdfs/) và bộ nhớ IndexedDB
  */
 
-import { STATIC_PDF_CATALOG, findStaticPdfMatch } from "./staticPdfs.js?v=20261205_v57_add_cefiderocol_monograph";
+import { STATIC_PDF_CATALOG, findStaticPdfMatch } from "./staticPdfs.js?v=20261209_v58_add_piperacillin_monograph";
 
 const DB_NAME = "ClinicalRx_PDF_Store_v1";
 const DB_VERSION = 1;

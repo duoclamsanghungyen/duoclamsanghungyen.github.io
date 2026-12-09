@@ -184,6 +184,15 @@ export const STATIC_PDF_CATALOG = [
     "fileUrl": "./assets/pdfs/Cefiderocol (Fetroja).pdf",
     "fileSize": 81524,
     "fileType": "application/pdf"
+  },
+  {
+    "id": "pdf_piperacillin_monograph",
+    "drugId": "piperacillin",
+    "title": "Chuyên luận Dược lâm sàng Piperacillin (Piperacillin natri J01CA12)",
+    "fileName": "Piperacillin (Piperacillin natri).pdf",
+    "fileUrl": "./assets/pdfs/Piperacillin (Piperacillin natri).pdf",
+    "fileSize": 81543,
+    "fileType": "application/pdf"
   }
 ];
 

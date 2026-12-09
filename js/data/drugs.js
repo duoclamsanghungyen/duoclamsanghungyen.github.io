@@ -4,7 +4,7 @@
  * Phân loại theo 14 nhóm giải phẫu - điều trị - hóa học (ATC Code A - V)
  */
 
-import { STATIC_PDF_CATALOG, normalizePdfAttachment } from "./staticPdfs.js?v=20261205_v57_add_cefiderocol_monograph";
+import { STATIC_PDF_CATALOG, normalizePdfAttachment } from "./staticPdfs.js?v=20261209_v58_add_piperacillin_monograph";
 
 export const ATC_CATEGORIES = [
   { code: "all", name: "Tất cả 14 nhóm ATC (Dược thư 2022)" },
@@ -25,6 +25,78 @@ export const ATC_CATEGORIES = [
 ];
 
 export const DRUGS_DATABASE = [
+  {
+    "id": "piperacillin",
+    "name": "Piperacillin (đơn chất - Piperacillin natri)",
+    "inn": "Piperacillin sodium",
+    "atcGroup": "J",
+    "brandNames": [
+      "Pipracil",
+      "Piperacillin 4g",
+      "Piperacillin 2g",
+      "Ivacin",
+      "Pentcillin"
+    ],
+    "atcCode": "J01CA12",
+    "category": "Kháng sinh nhóm Ureidopenicillin kháng Trực khuẩn mủ xanh (Đường tiêm truyền)",
+    "dosageForm": "Lọ bột đông khô pha tiêm 1 g, 2 g, 4 g (muối Piperacillin natri chứa 1.85 mEq Na+ = 42.5 mg natri mỗi gam hoạt chất)",
+    "indications": [
+      "Nhiễm khuẩn huyết và sốc nhiễm khuẩn do trực khuẩn Gram âm nhạy cảm, đặc biệt Pseudomonas aeruginosa, Proteus spp., Serratia spp., E. coli không sinh beta-lactamase.",
+      "Nhiễm khuẩn đường hô hấp dưới: Viêm phổi mắc phải bệnh viện, áp xe phổi, đợt cấp bội nhiễm giãn phế quản hoặc xơ nang phổi (Cystic fibrosis) do P. aeruginosa nhạy cảm.",
+      "Nhiễm khuẩn trong ổ bụng và đường mật: Viêm phúc mạc, áp xe ổ bụng, viêm đường mật (thường phối hợp thêm thuốc kháng kỵ khí hoặc dùng dạng Piperacillin/Tazobactam nếu nghi ngờ chủng sinh beta-lactamase).",
+      "Nhiễm khuẩn đường tiết niệu có biến chứng và không biến chứng: Viêm đài bể thận cấp, viêm bàng quang do Enterococcus faecalis hoặc trực khuẩn Gram âm nhạy cảm.",
+      "Nhiễm khuẩn da, mô mềm, cơ - xương - khớp và nhiễm khuẩn sản phụ khoa (viêm nội mạc tử cung, viêm vùng chậu).",
+      "Phối hợp với Aminoglycosid (truyền riêng đường truyền) trong điều trị theo kinh nghiệm bệnh nhân giảm bạch cầu trung tính có sốt (Febrile Neutropenia) hoặc nhiễm P. aeruginosa nặng.",
+      "Dự phòng nhiễm khuẩn trong phẫu thuật tiêu hóa, đường mật hoặc sản phụ khoa."
+    ],
+    "contraindications": [
+      "Tiền sử quá mẫn hoặc dị ứng nặng (sốc phản vệ, phù mạch, mày đay cấp, hội chứng Stevens-Johnson) với Piperacillin, bất kỳ kháng sinh nhóm Penicillin hoặc beta-lactam nào.",
+      "Thận trọng tối đa ở bệnh nhân có tiền sử phản ứng dị ứng tức thì với Cephalosporin."
+    ],
+    "standardDosage": {
+      "adult": "Nhiễm khuẩn nặng toàn thân (nhiễm trùng huyết, viêm phổi bệnh viện, nhiễm P. aeruginosa): 3 g – 4 g tiêm/truyền TM mỗi 4 – 6 giờ (tổng liều 12 g – 18 g/ngày; tối đa 24 g/ngày). Nhiễm khuẩn tiết niệu có biến chứng: 8 g – 16 g/ngày chia mỗi 6 – 8 giờ. Nhiễm khuẩn tiết niệu không biến chứng hoặc viêm phổi cộng đồng mức độ vừa: 6 g – 8 g/ngày chia mỗi 6 – 12 giờ (tiêm bắp hoặc tiêm/truyền TM). Dự phòng phẫu thuật: 2 g tiêm TM 30 – 60 phút trước rạch da, lặp lại 2 g mỗi 4 giờ nếu phẫu thuật kéo dài.",
+      "pediatric": "Trẻ em 1 tháng – 12 tuổi: 200 – 300 mg/kg/ngày chia đều mỗi 4 – 6 giờ tiêm/truyền TM (nhiễm P. aeruginosa nặng hoặc bệnh nhân xơ nang phổi có thể dùng 300 mg/kg/ngày, không quá 24 g/ngày). Trẻ sơ sinh: 50 – 100 mg/kg mỗi 8 – 12 giờ tùy tuổi thai và cân nặng (hội chẩn chuyên khoa Nhi).",
+      "elderly": "Dùng liều người lớn thông thường nếu chức năng thận bình thường; cần tính CrCl để hiệu chỉnh liều khi CrCl <= 40 mL/phút và theo dõi tải lượng natri ở người suy tim."
+    },
+    "renalAdjustment": [
+      {
+        "crcl": "> 40 mL/phút",
+        "dose": "Không cần hiệu chỉnh liều: Dùng liều chuẩn 3 g – 4 g mỗi 4 – 6 giờ."
+      },
+      {
+        "crcl": "20 - 40 mL/phút",
+        "dose": "Nhiễm khuẩn nặng toàn thân: Tối đa 12 g/ngày (4 g mỗi 8 giờ hoặc 3 g mỗi 6 giờ). Nhiễm khuẩn tiết niệu không biến chứng: Không cần chỉnh liều."
+      },
+      {
+        "crcl": "< 20 mL/phút",
+        "dose": "Nhiễm khuẩn nặng toàn thân: Tối đa 8 g/ngày (4 g mỗi 12 giờ hoặc 3 g mỗi 8 giờ). Nhiễm khuẩn tiết niệu không biến chứng: 3 g mỗi 12 giờ."
+      },
+      {
+        "crcl": "Thẩm phân máu ngắt quãng (HD)",
+        "dose": "Tối đa 6 g/ngày (2 g mỗi 8 giờ). Lọc máu loại bỏ khoảng 30 – 50% liều trong 4 giờ: Bổ sung thêm 1 g ngay sau mỗi buổi lọc máu."
+      },
+      {
+        "crcl": "Lọc màng bụng (CAPD)",
+        "dose": "4 g mỗi 12 giờ."
+      }
+    ],
+    "hepaticAdjustment": "Không cần hiệu chỉnh liều ở bệnh nhân suy gan đơn thuần (thuốc thải trừ chủ yếu qua thận 60 – 80% qua lọc cầu thận và bài tiết ống thận, một phần nhỏ qua mật).",
+    "administration": "Tiêm tĩnh mạch chậm (IV push): Hoàn nguyên mỗi gam bằng ít nhất 5 mL nước cất pha tiêm hoặc NaCl 0.9%, tiêm chậm trực tiếp trong 3 – 5 phút. Truyền tĩnh mạch ngắt quãng (IV infusion): Pha loãng liều (2 g – 4 g) trong 50 – 100 mL NaCl 0.9% hoặc Glucose 5%, truyền trong 20 – 30 phút (có thể truyền kéo dài 3 – 4 giờ để tối ưu PK/PD %fT>MIC). Tiêm bắp sâu (IM): Hoàn nguyên với nước cất pha tiêm hoặc Lidocain 0.5–1% (không vượt quá 2 g tại một vị trí tiêm). TUYỆT ĐỐI KHÔNG TRỘN CHUNG bơm tiêm hoặc đường truyền với Aminoglycosid (Gentamicin, Tobramycin, Amikacin) vì sẽ bất hoạt hóa học trực tiếp hai thuốc.",
+    "blackBoxWarning": "Không có cảnh báo hộp đen, nhưng cần lưu ý nguy cơ phản vệ chéo nghiêm trọng với Penicillin và rối loạn đông máu / giảm tiểu cầu khi dùng liều cao ở bệnh nhân suy thận.",
+    "adr": {
+      "common": "Đau hoặc viêm tĩnh mạch tại vị trí tiêm truyền; tiêu chảy, phân lỏng, buồn nôn, nôn; phát ban dát sần, ngứa, mày đay; tăng men gan thoáng qua; hạ kali máu nhẹ (do tải lượng natri cao và thải trừ anion không tái hấp thu ở ống lượn xa).",
+      "serious": "Sốc phản vệ, phù mạch hoặc phản ứng quá mẫn nặng đe dọa tính mạng; rối loạn chức năng tiểu cầu và kéo dài thời gian chảy máu (thường gặp khi dùng liều cao kéo dài ở bệnh nhân suy thận); giảm bạch cầu trung tính có hồi phục (nếu dùng > 10 – 14 ngày); viêm đại tràng giả mạc do Clostridioides difficile; co giật / kích thích thần kinh trung ương (tích lũy liều cao ở suy thận); quá tải dịch và natri ở bệnh nhân suy tim."
+    },
+    "pregnancyCategory": "B - Các nghiên cứu sinh sản trên động vật không cho thấy nguy cơ gây hại cho thai nhi. Thuốc qua được nhau thai nhưng dữ liệu lâm sàng cho thấy tương đối an toàn; chỉ dùng khi có chỉ định rõ ràng.",
+    "lactation": "Tương thích khi cho con bú. Piperacillin bài tiết vào sữa mẹ ở nồng độ rất thấp; nhìn chung an toàn cho trẻ bú mẹ nhưng cần theo dõi nguy cơ tiêu chảy, tưa miệng hoặc nhạy cảm dị ứng ở trẻ.",
+    "tdmTarget": "Không cần định lượng nồng độ thường quy. Theo dõi chức năng thận (Creatinine, CrCl), điện giải đồ (đặc biệt Kali máu), công thức máu toàn phần (bạch cầu, tiểu cầu), chức năng đông máu và phản ứng quá mẫn khi điều trị kéo dài.",
+    "clinicalPearls": [
+      "Phân biệt rõ với Piperacillin/Tazobactam: Piperacillin đơn chất KHÔNG chứa chất ức chế beta-lactamase nên bị bất hoạt bởi tụ cầu tiết penicillinase và các trực khuẩn Gram âm sinh TEM, SHV hoặc ESBL. Chỉ ưu tiên dùng đơn chất khi kháng sinh đồ xác định vi khuẩn còn nhạy cảm.",
+      "Hàm lượng Natri (1.85 mEq = 42.5 mg Na+/g): Liều 16 – 18 g/ngày cung cấp tới ~30 – 33 mEq natri (~700 – 765 mg Na+). Cần tính toán tải lượng natri ở bệnh nhân suy tim sung huyết, tăng huyết áp nặng hoặc phù, và theo dõi nguy cơ hạ kali máu.",
+      "Tương kỵ tuyệt đối với Aminoglycosid: Vòng beta-lactam của Piperacillin phản ứng trực tiếp và bất hoạt nhóm amin của Gentamicin, Tobramycin, Amikacin khi pha chung ống tiêm/túi truyền hoặc cùng dây truyền. Nếu phối hợp điều trị P. aeruginosa, phải truyền qua 2 đường truyền riêng hoặc cách nhau ít nhất 30–60 phút và tráng dây kỹ.",
+      "Nguy cơ kéo dài thời gian chảy máu: Piperacillin (giống các ureidopenicillin) có thể gắn thuận nghịch lên bề mặt tiểu cầu làm ức chế kết tập tiểu cầu, đặc biệt khi nồng độ huyết thanh tăng cao ở bệnh nhân suy thận không chỉnh liều."
+    ]
+  },
   {
     "id": "cefiderocol",
     "name": "Cefiderocol (Fetroja)",

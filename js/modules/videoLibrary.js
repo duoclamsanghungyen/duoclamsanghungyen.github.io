@@ -12,7 +12,7 @@ import {
   syncVideosFromCloud,
   formatVideoFileSize,
   normalizeVideoUrl
-} from "../data/videoStorage.js?v=20261205_v57_add_cefiderocol_monograph";
+} from "../data/videoStorage.js?v=20261209_v58_add_piperacillin_monograph";
 
 let currentCategory = "all";
 let searchQuery = "";

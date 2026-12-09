@@ -4,8 +4,8 @@
  * THEO QUYẾT ĐỊNH SỐ 5948/QĐ-BYT (30/12/2021) CỦA BỘ Y TẾ
  */
 
-import { getActiveDrugsDatabase } from "../data/drugs.js?v=20261205_v57_add_cefiderocol_monograph";
-import { DRUG_INTERACTIONS, QD_5948_METADATA, QD_5948_633_INTERACTIONS } from "../data/interactions.js?v=20261205_v57_add_cefiderocol_monograph";
+import { getActiveDrugsDatabase } from "../data/drugs.js?v=20261209_v58_add_piperacillin_monograph";
+import { DRUG_INTERACTIONS, QD_5948_METADATA, QD_5948_633_INTERACTIONS } from "../data/interactions.js?v=20261209_v58_add_piperacillin_monograph";
 
 let selectedDrugs = [];
 let qdVisibleLimit = 50;
